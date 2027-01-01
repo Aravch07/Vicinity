@@ -1,6 +1,29 @@
 # Vicinity
 
-Open dist/index.html directly for the complete offline storefront. No packages required. Run node test.cjs for the offline smoke tests. Login fields intentionally stay disabled until the server responds on HTTPS. The bag is local to each browser. Prices, names and copy are samples. There is no payment processing, email verification or password recovery.
+Open dist/index.html directly for the complete offline storefront. No packages required. Run node test.cjs for the offline smoke tests. Login fields intentionally stay disabled until the server responds on HTTPS. The bag is local to each browser. Prices, names and copy are samples. Live payments, email verification and password recovery are disabled.
+
+## Razorpay test checkout
+
+Vicinity already uses Razorpay Payment Links. No install or code edit is needed. The deployed site accepts test keys only. Anyone signed in can try the test flow once it is enabled.
+
+1. In the [Razorpay dashboard](https://dashboard.razorpay.com/), select **Test Mode**. Open **Account & Settings > API Keys** and generate a test pair. [Key instructions](https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/)
+2. Open [Vicinity environment variables](https://vercel.com/uni-321d/vicinity/settings/environment-variables). Add the two values below to **Production**. This selects the existing site with Neon access. The Razorpay keys must still be test keys. Mark the secret as sensitive.
+3. Open [Vicinity deployments](https://vercel.com/uni-321d/vicinity/deployments) and redeploy the current production release. Keep the existing domain so the payment return URL works.
+
+| Vercel variable | Value |
+| --- | --- |
+| `RAZORPAY_KEY_ID` | Test Key ID starting with `rzp_test_` |
+| `RAZORPAY_KEY_SECRET` | Matching test Key Secret |
+
+Keep keys out of GitHub, browser code and chat. To turn checkout off again, remove both variables and redeploy.
+
+### Test the connection
+
+Sign in at [Vicinity](https://vicinity-gamma.vercel.app/login.html), add a perfume and open **Bag > Checkout**. Use fictional delivery details. Complete a simulated payment and look for **Paid** under [Orders](https://vicinity-gamma.vercel.app/orders.html). If you close the payment page early, use **Check payment status**. The server checks Razorpay directly on return or when you press this button. Shipping updates are manual.
+
+If checkout still says it is awaiting connection, check the variable names, test prefix and deployment date. If the form appears but payment creation fails, check the key pair and Payment Links access. The form alone does not validate the credentials.
+
+Run `node orders.test.cjs` for offline checks with simulated responses. This does not contact Razorpay or test your keys. Live payments require separate implementation and merchant activation.
 
 ## Production and remaining setup
 
