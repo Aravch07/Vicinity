@@ -22,7 +22,7 @@ function uiTests(reduced){
  }
  const ctx={window:get('window'),localStorage:{},document:get('document'),matchMedia:()=>({matches:reduced}),cancelAnimationFrame(){},IntersectionObserver:class{observe(){} disconnect(){}}};
  for(const f of ['studio','shop','experience'])vm.runInNewContext(fs.readFileSync('dist/'+f+'.js','utf8'),ctx);
- assert.equal(get('.model').children.length,185);
+ assert.equal(get('.model').children.length,184);
  ctx.choose(1);assert.equal(get('scent').textContent,'Bois Ambré');assert.match(get('pyramid').innerHTML,/Cedarwood/);
  get('buy').onclick();assert.match(get('modal').innerHTML,/5,490/);
  ctx.slide(-1);assert.equal(get('pos').textContent,'03');assert.match(get('photo').style.backgroundImage,/slide3/);

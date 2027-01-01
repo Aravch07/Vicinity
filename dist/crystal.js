@@ -71,8 +71,8 @@ function crystal(stage){
   if(h<.723)col*=.35;
   if(abs(h-.726)<.006||abs(h-1.27)<.003)col=foil;
   if(n.y<-.85&&abs(length(p.xz)-.362)<.038)col=foil*.68;
-  vec2 mark=n.y>.94?vec2(p.x,p.z)/.76:vec2(p.x,1.01-h)/.545;
-  if((n.y>.94||abs(p.z)>.36)&&max(abs(mark.x),abs(mark.y))<.49){
+  vec2 mark=p.xz/.76;
+  if(n.y>.94&&h>1.28&&max(abs(mark.x),abs(mark.y))<.49){
    float ink=texture2D(label,vec2(.25,.75)+mark*.5).a;
    col=mix(col,foil,ink);
   }
@@ -158,7 +158,7 @@ function crystal(stage){
  prev=i;ctx.clearRect(0,0,2048,2048);ctx.fillStyle='white';ctx.textAlign='center';
  ctx.font='117px Georgia';ctx.fillText('V I C I N I T Y',512,456,800);ctx.font='italic 68px Georgia';ctx.fillText(products[i][0],512,577);
  ctx.font='27px Georgia';ctx.fillText('E A U   D E   P A R F U M',512,817);
- // Shared foil artwork for the crown, cap sides and rear glass.
+ // Shared foil artwork for the crown and rear glass.
  function crest(x,y,r){
   ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.strokeStyle='white';
   for(const radius of [.91,.99]){

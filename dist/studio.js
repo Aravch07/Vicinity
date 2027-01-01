@@ -68,7 +68,6 @@ function studio(root,index,inline=false){
    for(const k of [-1,1])plane(gold?'cap':'cap lid',r*2,r*2,'translateY('+(y-k*h/2)+'px) rotateX('+(90*k)+'deg)',!gold&&k===1?'<b class="seal">V</b>':'','border-radius:50%;background:'+(gold?'#cb9c5c':'linear-gradient(135deg,#666,#111 46%,#222)'))
   }
   cylinder(-61,26,23,true);cylinder(-102,43,60,false);
-  plane("cap lid emblem",34,34,"translateY(-102px) translateZ(44px)","V");
   cylinder(-87,14,32,true)
  }
  function render(){
