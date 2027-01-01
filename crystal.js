@@ -22,17 +22,25 @@ function crystal(stage){
  float tube(vec3 p,float r,float h,float edge){
  vec2 d=vec2(length(p.xz)-r,abs(p.y)-h)+edge;
  return min(max(d.x,d.y),0.)+length(max(d,0.))-edge;}
- float body(vec3 p){return box(p+vec3(0.,.38,0.),vec3(.93,.89,.425),.112);}
+ float body(vec3 p){
+ p.y+=.38;
+ p.xz*=1.+.026*smoothstep(.64,.9,abs(p.y));
+ float facet=(abs(p.x)+abs(p.z)-1.245)*.707;
+ return max(facet,box(p,vec3(.93,.89,.425),.085));}
  float field(vec3 p){
- return min(body(p),min(tube(p-vec3(0.,.61,0.),.269,.123,.012),tube(p-vec3(0.,1.001,0.),.461,.305,.034)));}
- float chamber(vec3 p){return box(p+vec3(0.,.329,0.),vec3(.844,.764,.346),.16);}
+ return min(body(p),min(tube(p-vec3(0.,.61,0.),.269,.123,.012),tube(p-vec3(0.,1.001,0.),.469,.305,.018)));}
+ float chamber(vec3 p){return box(p+vec3(0.,.329,0.),vec3(.831,.751,.342),.152);}
  vec3 env(vec3 n){
  float a=atan(n.x,n.z);
  float white=.065+.12*max(0.,n.y)+.25*smoothstep(.6,.99,n.y);
  white+=1.45*exp(-45.*abs(a+.97))+.73*exp(-8.*abs(a+1.25))+.95*exp(-60.*abs(a-1.64));
  white+=.34*exp(-4.*abs(a-1.4))+.86*exp(-25.*abs(n.y-.69))+.56*exp(-50.*abs(n.y+.79));
  white+=1.2*smoothstep(.88,.995,abs(n.x))*(.6+.4*n.y);
- return vec3(white)*vec3(1.,.971,.918);
+ 
+ float panel=1.-smoothstep(.13,.18,abs(a+.78));
+ float strip=1.-smoothstep(.015,.036,abs(a-1.15));
+ white+=panel*(.25+.38*n.y)+strip*.7;
+ return vec3(white)*vec3(1.,.971,.918)+vec3(.34,.13,.055)*smoothstep(.65,1.,-n.y);
  }
  void main(){
  vec2 uv=(gl_FragCoord.xy-.5*size)/min(size.x,size.y);
@@ -50,29 +58,66 @@ function crystal(stage){
  vec3 col;
  if(p.y>.511){
  col=p.y>.698?vec3(.022,.019,.024)+light*.59:vec3(1.,.725,.34)*(.25+light*1.16);
- if(p.y>.698&&p.y<.731)col*=.43;
+ 
+ if(p.y>.698){
+  col*=.63+.37*smoothstep(.70,1.3,p.y);
+  col+=vec3(.16,.14,.12)*pow(max(n.y,0.),6.);
+  if(p.y<.723)col*=.35;
+  if(abs(p.y-.726)<.004)col=vec3(.84,.55,.22)*(.4+light);
+ }else{
+  col*=.78+.20*cos(50.*p.y);
+  col+=vec3(1.,.76,.46)*.5*exp(-125.*abs(p.y-.572));
+ }
  if(abs(p.y-.551)<.008||abs(p.y-.68)<.009)col*=.38;
  }else{
  vec3 ray=refract(rd,n,.66);
  vec3 q=p+ray*.006;
- float path=0.;float nearest=1.;
+ float stem=1.;float path=0.;float nearest=1.;
  for(int i=0;i<25;i++){
  float wall=-body(q);if(wall<.0004)break;
- float inner=max(chamber(q),q.y-.366);
+ 
+ float meniscus=.331+.021*exp(-35.*abs(chamber(q)));
+ float inner=max(chamber(q),q.y-meniscus);
+ 
+ 
  nearest=min(nearest,inner);
  float stepLen=min(wall,clamp(abs(inner),.023,.19));
  path+=stepLen*(1.-smoothstep(-.012,.012,inner));q+=ray*stepLen;
  }
- float back=.56+.39*smoothstep(-.84,.84,q.x)+.12*cos(6.*q.y+q.x*3.);
- vec3 juice=pow(dye,vec3(path*1.7+.06))*back;
- float bevel=1.-smoothstep(.0,.105,abs(nearest));
- juice*=1.-.58*bevel;
- juice+=vec3(1.,.82,.58)*(.54*exp(-110.*abs(nearest))+.3*exp(-80.*abs(q.y+1.14)));
- col=mix(juice,light,.09+.88*f)+light*(.13+.35*(1.-abs(n.z)));
- col+=vec3(.85,.75,.6)*.15*pow(abs(n.y),4.);
+
+ vec3 exitN=normalize(vec3(body(q+e.xyy)-body(q-e.xyy),body(q+e.yxy)-body(q-e.yxy),body(q+e.yyx)-body(q-e.yyx)));
+ vec3 outRay=refract(ray,-exitN,1.51);
+ float tir=1.-step(.1,length(outRay));
+ vec3 bounce=reflect(ray,exitN);
+ vec3 through=mix(outRay,bounce,tir);
+ through.xz=rotate2(-angle.y)*through.xz;
+ through.yz=rotate2(-angle.x)*through.yz;
+ float back=.86+.16*q.x+.08*cos(6.*q.y+q.x*3.);
+ vec3 room=vec3(1.,.923,.815)*back*(1.-.78*tir)+env(through)*.24;
+ float depth=clamp((.34-p.y)/1.45,0.,1.);
+ vec3 juice=pow(dye,vec3(path*(1.68+depth*.48)+.025))*room;
+ float bevel=1.-smoothstep(.0,.093,abs(nearest));
+ juice*=1.-.67*bevel;
+ float line=exp(-150.*abs(nearest));
+ float foot=exp(-86.*abs(q.y+1.122))+.62*exp(-135.*abs(p.y+1.184));
+ float edge=exp(-95.*abs(abs(p.x)-.855));
+ float rim=exp(-95.*abs(abs(q.x)-.795));
+ vec3 gold=vec3(1.,.83,.61);
+ juice+=gold*(.50*line+.32*foot+.45*edge+.35*rim);
+ juice+=dye*exp(-20.*abs(p.y+1.01))*.62;
+ 
+ vec2 v=ray.xz;
+ float k=clamp(dot(vec2(.058*pow(.51-p.y,2.),0.)-p.xz,v)/max(.001,dot(v,v)),0.,length(q-p));
+ vec3 mid=p+ray*k;
+ stem=length(mid.xz-vec2(.058*pow(.51-mid.y,2.),0.))+max(0.,-1.045-mid.y);
+ juice+=dye*pow(max(0.,.5+.5*cos(3.4*q.x+q.y*1.7+angle.y)),3.)*.26*min(path,1.);
+ juice*=1.-.1*(1.-smoothstep(.009,.019,stem));
+ juice+=gold*.068*exp(-220.*abs(stem-.018));
+ col=mix(juice,light,.055+.90*f)+light*(.105+.28*(1.-abs(n.z)));
+ col+=gold*.12*pow(abs(n.y),4.);
  if(p.z>.41){
  vec2 ink=vec2(.5+p.x/1.86,.5-(p.y+.38)/1.78);
- col=mix(col,vec3(1.,.92,.76),texture2D(label,ink).a);
+ col=mix(col,vec3(1.,.88,.65)*(.95+.16*sin(6.*p.x+angle.y*2.)),texture2D(label,ink).a);
  }
  }
  gl_FragColor=vec4(col,1.);
@@ -94,10 +139,10 @@ function crystal(stage){
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,stamp);
  g.uniform3fv(u('dye'),[[.67,.045,.094],[.91,.47,.112],[.99,.825,.51]][i])
  }
- const w=Math.min(680,Math.round(Math.min(stage.clientWidth,stage.clientHeight)*Math.min(1.55,devicePixelRatio)));
+ const w=Math.min(810,Math.round(Math.min(stage.clientWidth,stage.clientHeight)*Math.min(2.,devicePixelRatio+.35)));
  if(!w)return;
  if(canvas.width!==w){canvas.width=canvas.height=w;g.viewport(0,0,w,w);g.uniform2f(size,w,w)}
- g.uniform2f(angle,-pitch*Math.PI/180,yaw*Math.PI/180);g.uniform1f(zoom,z);
+ g.uniform2f(angle,pitch*Math.PI/180,yaw*Math.PI/180);g.uniform1f(zoom,z);
  g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3)
  },dispose(){canvas.onwebglcontextlost=null;g.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()}}
 }
