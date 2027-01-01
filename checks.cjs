@@ -22,7 +22,7 @@ function uiTests(reduced){
  }
  const ctx={window:get('window'),localStorage:{},document:get('document'),matchMedia:()=>({matches:reduced}),cancelAnimationFrame(){},IntersectionObserver:class{observe(){} disconnect(){}}};
  for(const f of ['studio','shop','experience'])vm.runInNewContext(fs.readFileSync('dist/'+f+'.js','utf8'),ctx);
- assert.equal(get('.model').children.length,126);
+ assert.equal(get('.model').children.length,185);
  ctx.choose(1);assert.equal(get('scent').textContent,'Bois Ambré');assert.match(get('pyramid').innerHTML,/Cedarwood/);
  get('buy').onclick();assert.match(get('modal').innerHTML,/5,490/);
  ctx.slide(-1);assert.equal(get('pos').textContent,'03');assert.match(get('photo').style.backgroundImage,/slide3/);
@@ -32,6 +32,21 @@ function uiTests(reduced){
  stage.onpointerdown({button:0,pointerId:1,clientX:0,clientY:0,timeStamp:1});
  stage.onpointermove({pointerId:1,clientX:50,clientY:0,timeStamp:15});assert.match(m.style.transform,/rotateY\(31deg/);
  stage.onlostpointercapture({pointerId:1,timeStamp:20});get('.zoom').onclick();assert.match(m.style.transform,/1.23/);get('.reset').onclick();assert.match(m.style.transform,/rotateY\(0deg/);
+ if(!reduced){
+ let step;
+ ctx.requestAnimationFrame=fn=>{step=fn;return 1};
+ get('.magnet').onclick();step(0);step(310);
+ assert.equal(m.style['--lift'],'-39.5px');step(620);
+ assert.equal(m.style['--lift'],'-79px');
+ get('.magnet').onclick();step(700);step(1040);step(1070);
+ assert.ok(parseFloat(m.style['--lift'])<0);step(1190);
+ assert.equal(m.style['--lift'],'0px')
+ }
+ if(reduced){
+ get('.magnet').onclick();assert.equal(m.style['--lift'],'-79px');
+ get('.turn').onclick();assert.match(m.style.transform,/rotateY\(180deg/);
+ get('.magnet').onclick();assert.equal(m.style['--lift'],'0px')
+ }
  get('modal').onclose();console.log('3D, swipe and shopping with reduced motion =',reduced,'passed')
 }
 uiTests(true);uiTests(false);mailTests();

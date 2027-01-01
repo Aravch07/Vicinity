@@ -84,3 +84,16 @@ aside .view{background:#20010999;border:1px solid #fff6;padding:11px 16px;border
  #photo,.outgoing{background-position:calc(50% - 23cqh) center}
 }
 @media(min-width:761px) and (max-width:1098px){#photo,.outgoing{background-position:63% center}}
+
+.tools{flex-wrap:wrap;gap:7px}
+.tools button{padding:10px 9px;justify-content:center}
+.tools .turn{min-width:79px}
+.tools .magnet{min-width:87px;gap:7px}
+@media(max-width:440px){.tools{max-width:278px;margin-inline:auto}.tools .turn,.tools .magnet{min-width:116px}}
+.tools .magnet{background:#390813;color:#fff3da}
+.tools .magnet:before{content:'V';font:14px Georgia;color:#edcc91}
+.lid{translate:0 var(--lift,0px)}
+.seal,.emblem{display:grid;place-items:center;color:#f3d697;border:3px double #eac47b;border-radius:50%;font:22px Georgia}
+.seal{width:54px;height:54px;margin:auto;letter-spacing:0!important}
+.lid:has(.seal){display:grid;place-items:center}
+.glass .seal{box-shadow:0 0 0 5px #dbb57355,0 0 0 9px #f9d29533}
