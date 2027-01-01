@@ -185,12 +185,12 @@ function crystal(stage){
  },dispose(){canvas.onwebglcontextlost=null;g.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()}}
 }
 
-// Fine lettering directly on the glass.
+// Small, low-set print leaves the glass above the signature clear.
 function rearLabel(c,index){
  c.save();c.fillStyle='white';c.textAlign='center';
- c.font='50px Georgia';c.fillText('N\u00b0  0'+(index+1),512,366);
- c.fillRect(443,417,138,5);
- c.font='italic 85px Georgia';c.fillText(products[index][0],512,534,660);
- c.font='38px Georgia';c.fillText('5 0   M L',512,748);
+ c.font='52px Georgia';
+ c.fillText(products[index][0].toUpperCase().split('').join('\u2009'),512,620,666);
+ c.font='30px Arial';
+ c.fillText('100 ml',512,699);
  c.restore()
 }
