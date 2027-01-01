@@ -1,0 +1,4 @@
+.env*
+.vercel/
+dist/campaign.mp4
+node_modules/
