@@ -1,8 +1,13 @@
 const loft=$('studio');
 loft.innerHTML='<div class="plinth">'+scene()+'</div><div class="notes"><small>Explore in 3D</small><h2 id="scent"></h2><div id="swatches"></div><dl id="pyramid"></dl><button class="cta" id="buy"></button></div>';
 const inlineScene=studio(loft,0,true);
-$('swatches').innerHTML=products.map(([name,,,tone],i)=>'<button title="'+name+'" aria-label="'+name+'" style="--color:'+tone+'" onclick="choose('+i+')"></button>').join('');
+$('swatches').innerHTML=products.map(([name,,,tone],i)=>'<button title="'+name+'" aria-label="'+name+'" style="--color:'+tone+'" onclick="selectScent('+i+')"></button>').join('');
+function selectScent(i){
+ if(i!==current)slide(i-current);
+ else choose(i)
+}
 function choose(i){
+ $('top').dataset.scent=String(i);
  const [name,notes,price,tone]=products[i];
  $('scent').textContent=name;
  $('pyramid').innerHTML=notes.split(' · ').map((n,j)=>'<div><dt>'+['Top','Heart','Base'][j]+'</dt><dd>'+n+'</dd></div>').join('');
@@ -11,6 +16,12 @@ function choose(i){
  loft.style.setProperty('--liquid',tone);inlineScene.change(i)
 }
 choose(0);
+function updateHeader(){
+ const scrolled=String(window.scrollY>36);
+ if($('top').dataset.scrolled!==scrolled)$('top').dataset.scrolled=scrolled
+}
+window.addEventListener('scroll',updateHeader,{passive:true});
+updateHeader();
 let start;
 const home=$('home');
 home.addEventListener('touchstart',e=>{start=e.touches.length===1?e.touches[0]:null},{passive:true});
