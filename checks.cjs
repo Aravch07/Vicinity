@@ -25,7 +25,10 @@ function uiTests(reduced){
  assert.equal(get('.model').children.length,126);
  ctx.choose(1);assert.equal(get('scent').textContent,'Bois Ambré');assert.match(get('pyramid').innerHTML,/Cedarwood/);
  get('buy').onclick();assert.match(get('modal').innerHTML,/5,490/);
- ctx.slide(-1);assert.equal(get('pos').textContent,'03');assert.match(get('photo').style.backgroundImage,/slide3/);
+ assert.equal(get('top').dataset.scent,'1');
+ ctx.window.scrollY=120;ctx.updateHeader();assert.equal(get('top').dataset.scrolled,'true');
+ ctx.window.scrollY=0;ctx.updateHeader();assert.equal(get('top').dataset.scrolled,'false');
+ ctx.slide(-1);assert.equal(get('top').dataset.scent,'2');assert.equal(get('pos').textContent,'03');assert.match(get('photo').style.backgroundImage,/slide3/);
  get('home').touchstart({touches:[{clientX:250,clientY:60}]});get('home').touchend({changedTouches:[{clientX:80,clientY:62}]});assert.equal(get('pos').textContent,'01');
  ctx.viewer(2);const stage=get('.stage'),m=get('.model');
  stage.onkeydown({key:'ArrowRight',preventDefault(){}});assert.match(m.style.transform,/rotateY\(-3deg/);
