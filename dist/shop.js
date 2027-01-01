@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id), modal=$('modal'), motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const products=[
- ['Rouge Velours','Black cherry · Damask rose · Vanilla',4990,'#84051c'],
- ['Bois Ambré','Cardamom · Cedarwood · Oud & Amber',5490,'#a8520e'],
- ['Fleur Blanche','Bergamot · Jasmine · White musk',4690,'#c1985b']
+ ['Rouge Velours','Black cherry · Damask rose · Vanilla',2250,'#84051c'],
+ ['Bois Ambré','Cardamom · Cedarwood · Oud & Amber',2500,'#a8520e'],
+ ['Fleur Blanche','Bergamot · Jasmine · White musk',2000,'#c1985b']
 ];
 let current=0,cart=[0,0,0];
 try{let a=JSON.parse(localStorage.vicinity);if(Array.isArray(a)&&a.length===3&&a.every(n=>Number.isSafeInteger(n)&&n>=0))cart=a}catch{}
@@ -33,7 +33,7 @@ function wishlist(){
  show('My wishlist',rows||'<p>Tap the heart on a perfume to save it here.</p><button class="cta" onclick="modal.close();filterShop(0);location.hash=\'collection\'">Browse perfumes</button>')
 }
 $('grid').innerHTML=products.map(([name,notes,price],i)=>
- '<div class="card" id="card'+i+'"><button class="details" onclick="product('+i+')">'+shot(i)+'<h3>'+name+'</h3><p>'+notes+'</p><small>Eau de parfum &middot; 50 ml</small></button>'+
+ '<div class="card" id="card'+i+'"><button class="details" onclick="product('+i+')">'+shot(i)+'<h3>'+name+'</h3><p>'+notes+'</p><small>Eau de parfum &middot; 100 ml</small></button>'+
  '<button class="save" id="save'+i+'" aria-label="Save '+name+'" onclick="saveItem('+i+')"><svg><use href="#heart"/></svg></button>'+
  '<button class="cta quick" onclick="change('+i+',1)">Add to bag <span>'+money(price)+'</span></button></div>').join('');
 syncSaved();
@@ -84,7 +84,7 @@ modal.onclick=e=>{if(e.target===modal){let b=modal.getBoundingClientRect();if(e.
 function product(i){
  metric('view',i);
  let [name,notes,price]=products[i];
- show(name,`${shot(i)}<button class="view" onclick="viewer(${i})"><svg><use href="#cube"/></svg>View in 3D</button><small>Eau de parfum · 50 ml</small><p>${notes}</p><button class="cta" onclick="change(${i},1)">Add to bag · ${money(price)}</button>`)
+ show(name,`${shot(i)}<button class="view" onclick="viewer(${i})"><svg><use href="#cube"/></svg>View in 3D</button><small>Eau de parfum · 100 ml</small><p>${notes}</p><button class="cta" onclick="change(${i},1)">Add to bag · ${money(price)}</button>`)
 }
 function searchShop(){
  show('Find a fragrance','<input id="query" aria-label="Search by scent or note" placeholder="Try rose, oud or musk"><div id="results"></div>');
@@ -99,7 +99,7 @@ function checkoutUrl(){
 }
 function bag(){
  let total=0;
- let rows=cart.map((n,i)=>{if(!n)return '';let [name,,price]=products[i];total+=price*n;return `<div class="row">${shot(i)}<div>${name}<p>${money(price*n)}</p></div><button aria-label="Decrease ${name}" onclick="change(${i},-1)">−</button>${n}<button aria-label="Increase ${name}" onclick="change(${i},1)">+</button></div>`}).join('');
+ let rows=cart.map((n,i)=>{if(!n)return '';let [name,,price]=products[i];total+=price*n;return `<div class="row">${shot(i)}<div>${name} &middot; 100 ml<p>${money(price*n)}</p></div><button aria-label="Decrease ${name}" onclick="change(${i},-1)">−</button>${n}<button aria-label="Increase ${name}" onclick="change(${i},1)">+</button></div>`}).join('');
  show('Shopping bag',(rows?rows+'<p>Subtotal &nbsp; '+money(total)+'</p><a class="cta" href="'+checkoutUrl()+'">Checkout</a>':'<p>Your bag is empty.</p>')+'<button class="cta" onclick="modal.close();filterShop(0);location.hash=\'collection\'">Explore collection</button>')
 }
 

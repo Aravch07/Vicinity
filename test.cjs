@@ -3,7 +3,7 @@ const elements={};
 function element(){return {style:{setProperty(){}},focus(){},showModal(){this.open=true},append(){this.children++},children:0,value:''}}
 const ctx={transitionSlide(){},document:{getElementById:id=>elements[id]??=element(),createElement:element},localStorage:{},matchMedia:()=>({matches:true}),window:{}};
 vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8'),ctx);
-ctx.slide(1);assert.match(elements.title.innerHTML,/Bois/);ctx.product(1);ctx.change(1,2);assert.match(elements.modal.innerHTML,/10,980/);ctx.change(1,-2);assert.equal(elements.count.textContent,0);
+ctx.slide(1);assert.match(elements.title.innerHTML,/Bois/);ctx.product(1);ctx.change(1,2);assert.match(elements.modal.innerHTML,/5,000/);ctx.change(1,-2);assert.equal(elements.count.textContent,0);
 ctx.searchShop();elements.query.value='jasmine';elements.query.oninput();assert.match(elements.results.innerHTML,/Fleur/);
 for(const n of ['hero','slide2','slide3','collection']){
  const b=fs.readFileSync('dist/'+n+'.png');assert.equal(b.toString('ascii',1,4),'PNG');assert.equal(b.toString('ascii',b.length-8,b.length-4),'IEND')

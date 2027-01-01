@@ -8,11 +8,11 @@ if(transfer&&location.hash==='#checkout'&&/^(10|[0-9]),(10|[0-9]),(10|[0-9])$/.t
 }
 let callback=params.get('razorpay_payment_link_reference_id');
 if(callback)history.replaceState(null,'','orders.html');
-const names=['Rouge Velours','Bois Ambr\u00e9','Fleur Blanche'],prices=[4990,5490,4690];
+const names=['Rouge Velours','Bois Ambr\u00e9','Fleur Blanche'],prices=[2250,2500,2000];
 const money=n=>'\u20b9'+n.toLocaleString('en-IN');
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-function items(cart){
- return cart.map((n,i)=>n?'<div class="row"><span class="shot" style="--x:'+50*i+'%"></span>'+names[i]+' &times; '+n+'<b>'+money(n*prices[i])+'</b></div>':'').join('')
+function items(cart,historical=false){
+ return cart.map((n,i)=>n?'<div class="row"><span class="shot" style="--x:'+50*i+'%"></span>'+names[i]+(historical?'':' &middot; 100 ml')+' &times; '+n+(historical?'':'<b>'+money(n*prices[i])+'</b>')+'</div>':'').join('')
 }
 async function api(body){
  const r=await fetch('api/auth?orders='+(admin?'store':'mine'),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
@@ -46,7 +46,7 @@ function order(o){
  const steps=['Pending payment','Paid','Shipped','Delivered'];
  const status=steps.indexOf(o.status);
  const delivery=admin&&o.delivery?'<p>'+['name','street','city','state','pin','phone'].map(k=>esc(o.delivery[k])).join(' &middot; ')+'</p>':'';
- return '<section><div class="split"><small>'+esc(o.number)+'</small>'+new Date(o.created).toLocaleDateString('en-IN')+'</div><h2>'+esc(o.status)+' &middot; '+money(o.amount/100)+'</h2>'+items(o.items)+
+ return '<section><div class="split"><small>'+esc(o.number)+'</small>'+new Date(o.created).toLocaleDateString('en-IN')+'</div><h2>'+esc(o.status)+' &middot; '+money(o.amount/100)+'</h2>'+items(o.items,true)+
  (status<0?'':'<ol class="steps">'+steps.map((s,i)=>'<li class="'+(i<=status?'done':'')+'">'+s+'</li>').join('')+'</ol>')+
  (o.tracking?'<p>'+esc(o.carrier)+' &middot; '+esc(o.tracking)+'</p>':'')+delivery+
  (!admin&&status===0?'<button class="cta" data-check="'+esc(o.number)+'">Check payment status</button>':'')+

@@ -2,8 +2,8 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
 const {render,notify}=require('./lib/mail');
 async function mailTests(){
  const welcome={kind:'welcome',id:'test',email:'buyer@example.test'};
- const order={...welcome,kind:'order',status:'confirmed',number:'V-10',items:[{name:'<Rose>',qty:2,paise:499000}],totalPaise:998000};
- assert.match(render(order).html,/&lt;Rose&gt;/);assert.match(render(order).text,/9,980.00/);
+ const order={...welcome,kind:'order',status:'confirmed',number:'V-10',items:[{name:'<Rose>',qty:2,paise:225000}],totalPaise:450000};
+ assert.match(render(order).html,/&lt;Rose&gt;/);assert.match(render(order).text,/4,500.00/);
  assert.throws(()=>render({...order,totalPaise:10}));assert.throws(()=>render({...order,status:'pending'}));
  assert.match(render(welcome).html,/Welcome/);
  const settings={VICINITY_EMAIL_ENABLED:'true',RESEND_FROM:'mail@example.test',RESEND_VERIFIED_DOMAIN:'example.test',RESEND_API_KEY:'mock'};
@@ -24,7 +24,7 @@ function uiTests(reduced){
  for(const f of ['studio','shop','experience'])vm.runInNewContext(fs.readFileSync('dist/'+f+'.js','utf8'),ctx);
  assert.equal(get('.model').children.length,184);
  ctx.choose(1);assert.equal(get('scent').textContent,'Bois Ambré');assert.match(get('pyramid').innerHTML,/Cedarwood/);
- get('buy').onclick();assert.match(get('modal').innerHTML,/5,490/);
+ get('buy').onclick();assert.match(get('modal').innerHTML,/2,500/);
  ctx.slide(-1);assert.equal(get('pos').textContent,'03');assert.match(get('photo').style.backgroundImage,/slide3/);
  get('home').touchstart({touches:[{clientX:250,clientY:60}]});get('home').touchend({changedTouches:[{clientX:80,clientY:62}]});assert.equal(get('pos').textContent,'01');
  ctx.viewer(2);const stage=get('.stage'),m=get('.model');
@@ -68,7 +68,7 @@ function shoppingTests(){
   ctx.saveItem(i,true);assert.match(markup(),/Tap the heart/);
   ctx.change(i,1);
  }
- assert.match(markup(),/15,170/);
+ assert.match(markup(),/6,750/);
  for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
   ctx.finder([a,b,c]);assert.ok(markup().includes('product('+(a===b?a:c)+')'))
  }

@@ -52,7 +52,7 @@ function studio(root,index,inline=false){
   model.style.setProperty('--tone',products[index][3]);
   for(let j=0;j<4;j++){
    const side=j%2;
-   const f=plane('glass',side?66:166,180,'translateY(40px) rotateY('+90*j+'deg) translateZ('+(side?91:41)+'px)',j===0?'<strong>VICINITY</strong><em>'+products[index][0]+'</em><small>EAU DE PARFUM</small>':j===2?'<small>N&deg; 0'+(index+1)+'</small><em>'+products[index][0]+'</em><small>50 ML</small>':'');
+   const f=plane('glass',side?66:166,180,'translateY(40px) rotateY('+90*j+'deg) translateZ('+(side?91:41)+'px)',j===0?'<strong>VICINITY</strong><em>'+products[index][0]+'</em><small>EAU DE PARFUM</small>':j===2?'<span style="margin-top:50px;font:9px Georgia;letter-spacing:1px">'+products[index][0].toUpperCase()+'</span><small style="margin-top:7px;font-size:5px">100 ml</small>':'');
    if(!j)front=f;
    if(j===2&&!glass&&typeof rearLabel==='function'){
     const art=document.createElement('canvas');art.width=art.height=1024;

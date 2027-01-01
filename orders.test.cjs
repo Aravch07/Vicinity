@@ -4,7 +4,7 @@ const user={id:7},res={status(code){this.code=code;return this},json(b){return b
 const calls=[];
 async function sql(q,...params){
  calls.push({q,params});
- if(q.startsWith('SELECT number'))return params[0]==='7'?{number:'VC-TEST',link_id:'plink_123',amount:499000,status:'Pending payment'}:undefined;
+ if(q.startsWith('SELECT number'))return params[0]==='7'?{number:'VC-TEST',link_id:'plink_123',amount:225000,status:'Pending payment'}:undefined;
  if(q.includes('json_agg'))return {orders:[]}
 }
 async function test(){
@@ -16,15 +16,15 @@ async function test(){
  assert.equal(calls.length,0);
  await handle(sql,user,null,get,res);assert.match(calls.at(-1).q,/WHERE user_id=\$1/);
  await handle(sql,null,{id:8},get,res);assert.match(calls.at(-1).q,/WHERE identity_id=\$1/);
- assert.equal(total([1,1,1]),1517000);assert.equal(total([-1,0,2]),0);
+ assert.equal(total([1,1,1]),675000);assert.equal(total([-1,0,2]),0);
  const checkout={method:'POST',body:{action:'checkout',items:[1,0,0],amount:1,delivery:{name:'Test',street:'Sample',city:'Test',state:'Test',pin:'110001',phone:'0000000000'}}};
  await handle(sql,user,null,checkout,res);assert.equal(res.code,503);
  process.env.RAZORPAY_KEY_ID='rzp_test_mock';
- const link={id:'plink_123',reference_id:'VC-TEST',amount:499000,amount_paid:499000,currency:'INR',status:'paid'};
+ const link={id:'plink_123',reference_id:'VC-TEST',amount:225000,amount_paid:225000,currency:'INR',status:'paid'};
  global.fetch=async(url,opts)=>{
  assert.ok(url.startsWith('https://api.razorpay.com/v1/payment_links'));
  if(opts.body){
- const b=JSON.parse(opts.body);assert.equal(b.amount,499000);assert.deepEqual(b.notify,{sms:false,email:false});assert.equal(b.customer,undefined);
+ const b=JSON.parse(opts.body);assert.equal(b.amount,225000);assert.deepEqual(b.notify,{sms:false,email:false});assert.equal(b.customer,undefined);
  return {ok:true,json:async()=>({id:link.id,short_url:'https://rzp.io/i/demo'})}
  }
  return {ok:true,json:async()=>link}
