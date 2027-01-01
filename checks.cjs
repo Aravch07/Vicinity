@@ -21,6 +21,18 @@ function uiTests(reduced){
   return nodes.get(id)
  }
  const ctx={window:get('window'),localStorage:{},document:get('document'),matchMedia:()=>({matches:reduced}),cancelAnimationFrame(){},IntersectionObserver:class{observe(){} disconnect(){}}};
+ let cleared=0,sprayed=0;
+ const make=get('document').createElement;
+ get('document').createElement=tag=>{
+  const node=make();
+  if(tag==='canvas'){
+   node.getContext=()=>({setTransform(){},clearRect(){},beginPath(){},arc(){sprayed++},fill(){},fillRect(){},createRadialGradient(){return {addColorStop(){}}}});
+   node.remove=()=>cleared++;
+  }
+  return node
+ };
+ ctx.devicePixelRatio=1;
+ get('.stage').clientWidth=365;get('.stage').clientHeight=400;
  for(const f of ['studio','shop','experience'])vm.runInNewContext(fs.readFileSync('dist/'+f+'.js','utf8'),ctx);
  assert.equal(get('.model').children.length,184);
  ctx.choose(1);assert.equal(get('scent').textContent,'Bois Ambré');assert.match(get('pyramid').innerHTML,/Cedarwood/);
@@ -38,9 +50,13 @@ function uiTests(reduced){
  get('.magnet').onclick();step(0);step(310);
  assert.equal(m.style['--lift'],'-39.5px');step(620);
  assert.equal(m.style['--lift'],'-79px');
- get('.magnet').onclick();step(700);step(1040);step(1070);
- assert.ok(parseFloat(m.style['--lift'])<0);step(1190);
- assert.equal(m.style['--lift'],'0px')
+ assert.equal(sprayed,0);step(820);assert.ok(sprayed>0);assert.equal(m.style['--press'],'6.3px');
+ const before=cleared;step(1920);assert.equal(cleared,before+1);assert.equal(m.style['--press'],'0px');
+ get('.magnet').onclick();step(2000);step(2340);step(2370);
+ assert.ok(parseFloat(m.style['--lift'])<0);step(2490);
+ assert.equal(m.style['--lift'],'0px');
+ const first=sprayed;get('.magnet').onclick();step(2600);step(3220);step(3420);
+ assert.ok(sprayed>first);get('.reset').onclick();assert.equal(m.style['--press'],'0px')
  }
  if(reduced){
  get('.magnet').onclick();assert.equal(m.style['--lift'],'-79px');
