@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id), modal=$('modal'), motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const products=[
  ['Rouge Velours','Black cherry · Damask rose · Vanilla',4990,'#84051c'],
- ['Bois Ambré','Cardamom · Cedarwood · Amber',5490,'#a8520e'],
+ ['Bois Ambré','Cardamom · Cedarwood · Oud & Amber',5490,'#a8520e'],
  ['Fleur Blanche','Bergamot · Jasmine · White musk',4690,'#c1985b']
 ];
 let current=0,cart=[0,0,0];
@@ -53,7 +53,7 @@ function byNote(){
 const quiz=[
  ['What mood draws you in?','Bold and romantic','Warm and grounded','Light and airy'],
  ['Pick an opening note','Black cherry','Cardamom','Bergamot'],
- ['What should linger?','Soft vanilla','Golden amber','Clean white musk']
+ ['What should linger?','Soft vanilla','Oud and amber','Clean white musk']
 ];
 function finder(answers=[]){
  if(answers.length===quiz.length){
@@ -87,7 +87,7 @@ function product(i){
  show(name,`${shot(i)}<button class="view" onclick="viewer(${i})"><svg><use href="#cube"/></svg>View in 3D</button><small>Eau de parfum · 50 ml</small><p>${notes}</p><button class="cta" onclick="change(${i},1)">Add to bag · ${money(price)}</button>`)
 }
 function searchShop(){
- show('Find a fragrance','<input id="query" aria-label="Search by scent or note" placeholder="Try rose, cedarwood or musk"><div id="results"></div>');
+ show('Find a fragrance','<input id="query" aria-label="Search by scent or note" placeholder="Try rose, oud or musk"><div id="results"></div>');
  let q=$('query');q.focus();
  const clean=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
  q.oninput=()=>{$('results').innerHTML=products.map(([name,notes],i)=>clean(name+' '+notes).includes(clean(q.value))?`<button class="row" onclick="product(${i})">${shot(i)}${name} →</button>`:'').join('')||'<p>No matching fragrances. Try a different note.</p>'};q.oninput()
