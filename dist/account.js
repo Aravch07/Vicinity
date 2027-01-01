@@ -7,9 +7,10 @@ async function request(body){
  if(!response.ok)throw Error(data.error||'Account service unavailable.');
  return data
 }
-function display({email,providers,nonce}){
+function display({email,providers,nonce,owner}){
  if(email){
  document.querySelector('h1').textContent='My account';
+ if(owner){const a=document.createElement('a');a.href='owner.html';a.textContent='View owner dashboard';a.className='cta';form.before(a)}
  msg.textContent=email;form.querySelector('fieldset').hidden=true;submit.textContent='Sign out';form.dataset.action='logout';
  document.querySelector('#switch').hidden=true
  }else{

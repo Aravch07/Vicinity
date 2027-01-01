@@ -23,4 +23,7 @@ CREATE TABLE IF NOT EXISTS vicinity.identity_sessions (
  expires timestamptz NOT NULL DEFAULT now()+interval '7 days',
  proof text UNIQUE NOT NULL
 );
+CREATE TABLE IF NOT EXISTS vicinity.daily_stats(
+ day date NOT NULL, event text NOT NULL, item int NOT NULL,
+ hits bigint NOT NULL DEFAULT 1, PRIMARY KEY(day,event,item));
 COMMIT;

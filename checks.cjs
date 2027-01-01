@@ -35,3 +35,43 @@ function uiTests(reduced){
  get('modal').onclose();console.log('3D, swipe and shopping with reduced motion =',reduced,'passed')
 }
 uiTests(true);uiTests(false);mailTests();
+
+function shoppingTests(){
+ const nodes={},ctx={localStorage:{},window:{},matchMedia:()=>({matches:true}),
+ document:{getElementById:id=>nodes[id]??={setAttribute(k,v){this[k]=v},showModal(){this.open=true}}}};
+ vm.runInNewContext(fs.readFileSync('dist/shop.js','utf8'),ctx);
+ const markup=()=>nodes.modal.innerHTML;
+ for(let n=0;n<4;n++){
+  ctx.filterShop(n);
+  for(let i=0;i<3;i++)assert.equal(nodes['card'+i].hidden,!!n&&n!==i+1)
+ }
+ ctx.menuShop();assert.match(markup(),/Scent finder/);
+ ctx.byNote();assert.match(markup(),/Jasmine/);
+ for(let i=0;i<3;i++){
+  ctx.saveItem(i);ctx.wishlist();assert.match(markup(),new RegExp('product\\('+i));
+  assert.deepEqual(JSON.parse(ctx.localStorage.vicinitySaved),[i]);
+  ctx.saveItem(i,true);assert.match(markup(),/Tap the heart/);
+  ctx.change(i,1);
+ }
+ assert.match(markup(),/15,170/);
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++)for(let c=0;c<3;c++){
+  ctx.finder([a,b,c]);assert.ok(markup().includes('product('+(a===b?a:c)+')'))
+ }
+ console.log('Filters, wishlist, bag and all 27 quiz combinations passed')
+}
+shoppingTests();
+async function statsTests(){
+ const stats=require('./lib/stats'),res={status(n){this.code=n;return this},json(v){return v}};
+ process.env.VICINITY_OWNER_EMAIL='owner@example.test';
+ let calls=0;
+ const sql=async()=>{calls++;return {sessions:2}};
+ for(const identity of [null,{provider:'password',label:'owner@example.test'},{provider:'google',label:'other@example.test'}]){
+  await stats.read(sql,identity,res);assert.equal(res.code,403)
+ }
+ await stats.record(sql,{event:'add',item:100},res);assert.equal(res.code,400);assert.equal(calls,0);
+ assert.equal((await stats.read(sql,{provider:'google',label:'owner@example.test'},res)).sessions,2);
+ assert.ok((await stats.record(sql,{event:'view',item:2},res)).ok);
+ new Function(fs.readFileSync('dist/owner.html','utf8').split('<script>')[1].split('</script>')[0]);
+ console.log('Owner gate, stats validation and dashboard syntax passed')
+}
+statsTests()

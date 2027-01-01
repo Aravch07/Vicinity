@@ -1,0 +1,57 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Vicinity | Owner</title>
+<link rel="stylesheet" href="style.css"><style>
+body{color:#400b18;background:#f7f2eb}main{width:min(1060px,92%);margin:auto;padding:36px 0}
+.top,.line,.key{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top{padding-bottom:24px;border-bottom:1px solid #cabaaa}.logo{font-size:23px}
+h1{font-size:clamp(42px,6vw,68px);margin:46px 0 28px}h2{font-size:28px}
+select,.top a:last-child,#refresh,#login{padding:12px;border:1px solid #b59d90;background:transparent;color:inherit;font:14px Arial}
+#login{display:inline-block}#login[hidden]{display:none}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metrics div,.panel{padding:22px;background:#fffdf9;border:1px solid #e7dbce}
+.metrics div:first-child{background:#440d19;color:#fff4e3}.metrics b{display:block;font:38px Georgia;margin-top:14px}
+.panel{margin:20px 0;overflow:auto}.panel h2{margin-top:0}#chart{display:flex;align-items:end;height:175px;gap:1%;border-bottom:1px solid #d5b79b}
+#chart div{flex:1;background:linear-gradient(#ac5760,#590f21);max-width:80px;min-height:1px;position:relative}
+#chart div:hover{background:#c19759}#chart span{position:absolute;bottom:100%;font-size:11px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}th,td{border-top:1px solid #eee1d4;padding:14px 10px}th:first-child,td:first-child{text-align:left}
+.shot{display:inline-block;vertical-align:middle;width:42px;margin-right:14px}
+p,.key{font-size:13px;color:#69564f}.key{margin-top:10px}
+@media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics div,.panel{padding:15px}.line{margin-bottom:18px}h1{margin-bottom:8px}.top .logo{font-size:18px}}
+</style>
+<main><div class="top"><a class="logo" href="./">VICINITY</a><a href="account.html">My account</a></div>
+<div class="line"><h1>Store overview</h1><div class="line"><select id="period" aria-label="Reporting period"><option value="1">Today</option><option selected value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="refresh">Refresh</button></div></div>
+<p id="status" role="status">Checking owner access...</p><a id="login" href="login.html" hidden>Sign in with Google</a>
+<section id="dashboard" hidden><div class="metrics" id="totals"></div>
+<div class="panel"><h2>Daily storefront views</h2><div id="chart"></div><div class="key" id="dates"></div></div>
+<div class="panel"><h2>Perfume activity</h2><table><thead><tr><th>Fragrance</th><th>Details</th><th>3D opens</th><th>Quiz matches</th><th>Saves</th><th>Bag adds</th></tr></thead><tbody id="scents"></tbody></table></div>
+<h2>Accounts now</h2><div id="accounts" class="line"></div><p>Separate sign-ins can belong to the same person. Sessions count unexpired logins.</p>
+<p>Activity counts actions on the Vercel storefront since tracking began, including repeats. Views can include bots. Bag additions include quantity increases. Checkout is disabled.</p></section></main>
+<script>
+const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-IN');
+let report;
+function draw(){
+ if(!report)return;
+ const days=Number(el('period').value);
+ const dates=Array.from({length:days},(_,i)=>new Date(Date.parse(report.today)+(i+1-days)*86400000).toISOString().slice(0,10));
+ const rows=(report.activity||[]).filter(r=>dates.includes(r[0]));
+ const sum=(event,item,date)=>rows.reduce((n,[d,e,i,v])=>n+(event===e&&(item==null||i===item)&&(!date||d===date)?Number(v):0),0);
+ el('totals').innerHTML=['Storefront views','Product views','Wishlist saves','Bag additions'].map((label,i)=>'<div>'+label+'<b>'+fmt(sum(['visit','view','save','add'][i]))+'</b></div>').join('');
+ const values=dates.map(d=>sum('visit',null,d)),peak=Math.max(1,...values);
+ el('chart').innerHTML=values.map((v,i)=>'<div title="'+dates[i]+' / '+fmt(v)+'" style="height:'+v*85/peak+'%">'+(days<=7?'<span>'+fmt(v)+'</span>':'')+'</div>').join('');
+ el('dates').textContent=dates[0]+(days===1?'':' to '+dates.at(-1))+' (IST)';
+ el('scents').innerHTML=['Rouge Velours','Bois Ambr&eacute;','Fleur Blanche'].map((name,i)=>'<tr><td><span class="shot" style="--x:'+i*50+'%"></span>'+name+'</td>'+['view','spin','match','save','add'].map(k=>'<td>'+fmt(sum(k,i))+'</td>').join('')+'</tr>').join('');
+ el('accounts').textContent=fmt(report.passwords)+' password accounts / '+fmt(report.linked)+' provider accounts / '+fmt(report.sessions)+' active sessions';
+ el('dashboard').hidden=false
+}
+function clearReport(){report=null;el('dashboard').hidden=true;for(const id of ['accounts','scents','chart','totals','dates'])el(id).replaceChildren()}
+async function refresh(){
+ clearReport();el('refresh').disabled=true;el('login').hidden=true;
+ try{
+ const response=await fetch('./api/auth?stats=1',{cache:'no-store'});
+ if(response.status===403){el('status').textContent='Only the designated Google owner can see these stats.';el('login').hidden=false;return}
+ if(!response.ok)throw Error();
+ report=await response.json();draw();el('status').textContent='Updated '+new Date().toLocaleTimeString('en-IN')
+ }catch{clearReport();el('status').textContent='Stats unavailable. Please refresh.'}
+ finally{el('refresh').disabled=false}
+}
+el('period').onchange=draw;el('refresh').onclick=refresh;
+addEventListener('pagehide',clearReport);addEventListener('pageshow',refresh)
+</script></html>

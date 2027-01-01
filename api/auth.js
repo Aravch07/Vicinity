@@ -29,13 +29,16 @@ module.exports=async(req,res)=>{
  if(req.method==='GET'){
  const user=token?await sql('SELECT email FROM vicinity.users u JOIN vicinity.sessions s ON s.user_id=u.id WHERE token_hash=$1 AND expires>now()',hash(token)):await sql('SELECT 1 FROM vicinity.users LIMIT 0');
  const other=token&&!user?await sql('SELECT label,provider FROM vicinity.identities i JOIN vicinity.identity_sessions s ON s.identity_id=i.id WHERE token_hash=$1 AND expires>now()',hash(token)):null;
- if(user||other)return res.json({email:user?.email||other.label,provider:other?.provider||'password'});
+ const stats=require('../lib/stats');
+ if(req.query?.stats==='1')return await stats.read(sql,other,res);
+ if(user||other)return res.json({email:user?.email||other.label,provider:other?.provider||'password',...(stats.owner(other)?{owner:true}:{})});
  const nonce=random();
  res.setHeader('Set-Cookie','__Host-challenge='+nonce+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=600');
  return res.json({email:null,nonce,providers:require('../lib/providers').settings()})
  }
  if(req.method!=='POST'||req.headers.origin!=='https://'+req.headers.host||req.headers['content-type']?.split(';')[0]!=='application/json')return fail(403,'Request rejected.');
  const {action,email:input,password}=req.body||{};
+ if(action==='metric')return await require('../lib/stats').record(sql,req.body,res);
  if(action==='logout'){
  if(token)await sql('WITH gone AS (DELETE FROM vicinity.identity_sessions WHERE token_hash=$1) DELETE FROM vicinity.sessions WHERE token_hash=$1',hash(token));
  cookie('',0);return res.json({email:null})
