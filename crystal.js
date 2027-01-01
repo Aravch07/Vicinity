@@ -12,7 +12,7 @@ function crystal(stage){
  shader(g.FRAGMENT_SHADER,`
  precision highp float;
  uniform vec2 size,angle;
- uniform float zoom,lift;
+ uniform float zoom,lift,press;
  uniform vec3 dye;
  uniform sampler2D label;
  mat2 rotate2(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
@@ -32,7 +32,7 @@ function crystal(stage){
  return max(tube(l,.469,.305,.018),-tube(l+vec3(0.,.126,0.),.286,.255,.018));
  }
  float field(vec3 p){
- float pump=min(tube(p-vec3(0.,.752,0.),.082,.065,.01),tube(p-vec3(0.,.908,0.),.151,.119,.012));
+ float pump=min(tube(p-vec3(0.,.752,0.),.082,.065,.01),tube(p-vec3(0.,.908-press,0.),.151,.119,.012));
  float collar=tube(p-vec3(0.,.605,0.),.269,.101,.012);
  return min(min(body(p),lid(p)),min(collar,pump));}
  float chamber(vec3 p){return box(p+vec3(0.,.329,0.),vec3(.831,.751,.342),.152);}
@@ -82,7 +82,7 @@ function crystal(stage){
   if(p.y>.71){
    col=foil*(.43+.7*light);
    if(p.z>.1){
-    float hole=length(vec2(p.x,p.y-.917));
+    float hole=length(vec2(p.x,p.y-.917+press));
     if(hole<.048)col=foil*.48;
     if(hole<.028)col=vec3(.045);
    }
@@ -158,7 +158,7 @@ function crystal(stage){
  const ctx=stamp.getContext('2d');let prev=-1;
  canvas.className='ray';canvas.setAttribute('aria-hidden','true');stage.append(canvas);
  canvas.onwebglcontextlost=()=>{canvas.hidden=true;stage.querySelector('.model').hidden=false};
- return {draw(i,pitch,yaw,z,lift){
+ return {draw(i,pitch,yaw,z,lift,press=0){
  if(prev!==i){
  prev=i;ctx.clearRect(0,0,2048,2048);ctx.fillStyle='white';ctx.textAlign='center';
  ctx.font='117px Georgia';ctx.fillText('V I C I N I T Y',512,456,800);ctx.font='italic 68px Georgia';ctx.fillText(products[i][0],512,577);
@@ -172,7 +172,7 @@ function crystal(stage){
  const w=Math.min(810,Math.round(Math.min(stage.clientWidth,stage.clientHeight)*Math.min(2.,devicePixelRatio+.35)));
  if(!w)return;
  if(canvas.width!==w){canvas.width=canvas.height=w;g.viewport(0,0,w,w);g.uniform2f(size,w,w)}
- g.uniform1f(u('lift'),lift);g.uniform2f(angle,pitch*Math.PI/180,yaw*Math.PI/180);g.uniform1f(zoom,z);
+ g.uniform1f(u('press'),press);g.uniform1f(u('lift'),lift);g.uniform2f(angle,pitch*Math.PI/180,yaw*Math.PI/180);g.uniform1f(zoom,z);
  g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3)
  },dispose(){canvas.onwebglcontextlost=null;g.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()}}
 }

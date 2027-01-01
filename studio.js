@@ -3,6 +3,63 @@ function studio(root,index,inline=false){
  const stage=root.querySelector('.stage'),model=root.querySelector('.model');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  let pitch=-8,yaw=-18,velocity=0,last=0,frame=0,drag=null,visible=false,rotating=!inline&&!reduced.matches,active=true;
+ let press=0;
+ const mist=document.createElement('canvas'),ctx=mist.getContext?.('2d');
+ mist.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+ mist.setAttribute('aria-hidden','true');
+ const droplets=Array.from({length:720},(_,i)=>{
+  const angle=Math.random()*Math.PI*2,r=Math.sqrt(Math.random())*.29;
+  return {x:r*Math.cos(angle),y:r*Math.sin(angle),start:Math.random()*.25,
+   speed:1.2+Math.random()*1.32,life:.48+Math.random()*.52,haze:i%7===0}
+ });
+ function spray(seconds){
+  if(!ctx)return;
+  const w=stage.clientWidth,h=stage.clientHeight,dpr=Math.min(devicePixelRatio,2);
+  if(!w||!h)return;
+  if(mist.width!==Math.round(w*dpr)||mist.height!==Math.round(h*dpr)){
+   mist.width=Math.round(w*dpr);mist.height=Math.round(h*dpr)
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  const a=yaw*Math.PI/180,b=pitch*Math.PI/180;
+  const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);
+  const fit=scale/(1+lift*.41),unit=fit*(glass?Math.min(w,h)/3.28:100);
+  const behind=ca<0;
+  if(behind&&glass&&mist.nextSibling!==stage.querySelector('.ray'))stage.insertBefore(mist,stage.querySelector('.ray'));
+  else if(!behind&&stage.lastChild!==mist)stage.append(mist);
+  if(!glass)mist.style.zIndex=behind?'-1':'1';
+  for(const drop of droplets){
+   const t=seconds-drop.start;
+   if(t<=0||t>=drop.life)continue;
+   const progress=t/drop.life,dist=drop.speed*(1-Math.exp(-4.9*t));
+   const x=dist*drop.x,z=.152+dist;
+   const y=.917-.063+dist*(drop.y+.064)-.32*t*t-(glass?lift*.46:0);
+   // Match the camera transform used by the glass shader.
+   const depth=ca*z-sa*x,k=unit*5.6/(5.6-(cb*depth-sb*y));
+   const px=w*.5+k*(ca*x+sa*z),py=h*.5-k*(cb*y+sb*depth)+(glass?0:lift*46*fit);
+   const fade=(1-progress)**1.65;
+   if(drop.haze){
+    const radius=k*(.04+.14*dist);
+    const cloud=ctx.createRadialGradient(px,py,0,px,py,radius);
+    cloud.addColorStop(0,'rgba(255,255,255,.14)');cloud.addColorStop(.64,'rgba(165,145,135,.013)');cloud.addColorStop(1,'rgba(165,145,135,0)');
+    ctx.globalAlpha=fade;ctx.fillStyle=cloud;ctx.fillRect(px-radius,py-radius,radius*2,radius*2)
+   }else{
+    ctx.globalAlpha=fade*.86;
+    ctx.fillStyle=drop.x>.025?'#a37958':'#fff';
+    ctx.beginPath();ctx.arc(px,py,Math.max(.43,k*(.004+.006*progress)),0,Math.PI*2);ctx.fill()
+   }
+  }
+ }
+ function burst(t){
+  if(!active||!open)return;
+  const p=Math.min(t/85,1)*Math.max(0,Math.min(1,(380-t)/130));
+  if(press!==.063*p){
+   press=.063*p;model.style.setProperty('--press',press*100+'px');render()
+  }
+  if(t>=1300){mist.remove();return}
+  if(t>0)spray(Math.max(0,t-40)/1000);
+  capFrame=requestAnimationFrame(now=>burst(now-burstStart))
+ }
+ let burstStart=0;
  let scale=1,front,open=false,lift=0,capFrame=0;
  const cap=root.querySelector('.magnet'),turn=root.querySelector('.turn');
  function showLift(value){
@@ -11,7 +68,8 @@ function studio(root,index,inline=false){
   render()
  }
  function moveCap(next,instant=false){
-  open=next;cancelAnimationFrame(capFrame);
+  open=next;cancelAnimationFrame(capFrame);mist.remove();
+  press=0;model.style.setProperty('--press','0px');
   cap.textContent=open?'Snap on':'Lift cap';
   cap.setAttribute('aria-pressed',String(open));
   const from=lift,to=open?.79:0;
@@ -25,7 +83,11 @@ function studio(root,index,inline=false){
    if(open){
     const p=Math.min(1,elapsed/620);
     showLift(from+(to-from)*p*p*(3-2*p));
-    if(p===1)return
+    if(p===1){
+     burstStart=t;
+     if(ctx){stage.append(mist);burst(0)}
+     return
+    }
    }else if(elapsed<340){
     const p=elapsed/340;
     showLift(from*(1-.26*p-.74*p*p*p))
@@ -75,11 +137,13 @@ function studio(root,index,inline=false){
    for(const k of [-1,1])plane(gold?'cap':'cap lid',r*2,r*2,'translateY('+(y-k*h/2)+'px) rotateX('+(90*k)+'deg)',!gold&&k===1?'<b class="seal">V</b>':'','border-radius:50%;background:'+(gold?'#cb9c5c':'linear-gradient(135deg,#666,#111 46%,#222)'))
   }
   cylinder(-61,26,23,true);cylinder(-102,43,60,false);
-  cylinder(-87,14,32,true)
+  const offset=model.children.length;
+  cylinder(-87,14,32,true);
+  for(let j=offset;j<model.children.length;j++)model.children[j].style.translate='0 var(--press,0px)'
  }
  function render(){
   const fit=scale/(1+lift*.41);
-  if(glass)glass.draw(index,pitch,yaw,fit,lift);
+  if(glass)glass.draw(index,pitch,yaw,fit,lift,press);
   turn.textContent=Math.cos(yaw*Math.PI/180)<0?'Show front':'Show back';
   model.style.translate='0 '+(lift*46*fit)+'px';
   model.style.transform='scale('+fit+') rotateX('+pitch+'deg) rotateY('+yaw+'deg)';
@@ -134,8 +198,8 @@ function studio(root,index,inline=false){
  document.addEventListener('visibilitychange',wake);
  body();render();setPlay(rotating);
  return {change(i){index=i;model.replaceChildren();body();reset();if(!reduced.matches)model.animate([{opacity:.25,transform:'rotateY(-65deg)'},{opacity:1,transform:model.style.transform}],{duration:550,easing:'ease-out'})},
- destroy(){glass?.dispose();active=false;cancelAnimationFrame(capFrame);observer.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',wake);window.removeEventListener('scroll',onScroll)}}
+ destroy(){mist.remove();glass?.dispose();active=false;cancelAnimationFrame(capFrame);observer.disconnect();cancelAnimationFrame(frame);document.removeEventListener('visibilitychange',wake);window.removeEventListener('scroll',onScroll)}}
 }
 function scene(){
- return '<div class="stage" tabindex="0" aria-label="Drag bottle or use arrow keys. Home resets the view."><div class="model" aria-hidden="true"></div></div><div class="tools"><button class="magnet" aria-pressed="false">Lift cap</button><button class="turn">Show back</button><button class="play">Spin</button><button class="reset">Reset</button><button class="zoom">Zoom</button></div>'
+ return '<div class="stage" tabindex="0" aria-label="Drag bottle or use arrow keys. Home resets the view."><div class="model" aria-hidden="true"></div></div><div class="tools"><button class="magnet" title="Lift to spray perfume" aria-pressed="false">Lift cap</button><button class="turn">Show back</button><button class="play">Spin</button><button class="reset">Reset</button><button class="zoom">Zoom</button></div>'
 }
