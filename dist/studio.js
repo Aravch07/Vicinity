@@ -52,8 +52,15 @@ function studio(root,index,inline=false){
   model.style.setProperty('--tone',products[index][3]);
   for(let j=0;j<4;j++){
    const side=j%2;
-   const f=plane('glass',side?66:166,180,'translateY(40px) rotateY('+90*j+'deg) translateZ('+(side?91:41)+'px)',j===0?'<strong>VICINITY</strong><em>'+products[index][0]+'</em><small>EAU DE PARFUM</small>':j===2?'<strong class="seal">V</strong><em>'+products[index][0]+'</em><small>50 ML</small>':'');
+   const f=plane('glass',side?66:166,180,'translateY(40px) rotateY('+90*j+'deg) translateZ('+(side?91:41)+'px)',j===0?'<strong>VICINITY</strong><em>'+products[index][0]+'</em><small>EAU DE PARFUM</small>':j===2?'<small>N&deg; 0'+(index+1)+'</small><em>'+products[index][0]+'</em><small>50 ML</small>':'');
    if(!j)front=f;
+   if(j===2&&!glass&&typeof rearLabel==='function'){
+    const art=document.createElement('canvas');art.width=art.height=1024;
+    const ctx=art.getContext('2d');rearLabel(ctx,index);
+    ctx.globalCompositeOperation='source-atop';
+    ctx.fillStyle=index===0?'#ffdfa0':'#391907';ctx.fillRect(0,0,1024,1024);
+    art.style.cssText='width:166px;height:180px';f.replaceChildren(art)
+   }
    const a=(j*90+45)*Math.PI/180;
    plane('glass bevel',12,180,'translate3d('+Math.sign(Math.sin(a))*87+'px,40px,'+Math.sign(Math.cos(a))*37+'px) rotateY('+(45+90*j)+'deg)')
   }

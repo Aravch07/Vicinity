@@ -139,7 +139,12 @@ function crystal(stage){
  vec2 ink=vec2(.5+p.x/1.86,.5-(p.y+.38)/1.78);
  if(p.z<0.)ink.x=2.-ink.x;
  float alpha=texture2D(label,ink*.5).a;
- col=mix(col,vec3(1.,.88,.65)*(.95+.16*sin(6.*p.x+angle.y*2.)),alpha);
+ vec3 foil=vec3(1.,.88,.65)*(.95+.16*sin(6.*p.x+angle.y*2.));
+ if(p.z<0.){
+  float gleam=pow(.5+.5*cos(p.x*6.+p.y*2.+angle.y*4.),6.);
+  foil=dye.g>.3?vec3(.185,.078,.026)+gleam*vec3(.16,.075,.02):vec3(1.,.83,.56)+gleam*.23;
+ }
+ col=mix(col,foil,alpha);
  }
  }
  gl_FragColor=vec4(col,1.);
@@ -168,17 +173,7 @@ function crystal(stage){
   ctx.restore()
  }
  crest(512,1536,407);
- ctx.save();ctx.translate(1536,495);ctx.strokeStyle='white';
- for(let j=0;j<24;j++){
-  ctx.save();ctx.rotate(j*Math.PI/12);
-  ctx.beginPath();ctx.moveTo(0,-134);ctx.bezierCurveTo(-94,-173,-31,-225,0,-265);
-  ctx.bezierCurveTo(31,-225,94,-173,0,-134);ctx.lineWidth=4;ctx.stroke();ctx.restore()
- }
- crest(0,0,127);
- ctx.font='44px Georgia';ctx.fillText('V I C I N I T Y',0,-305);
- ctx.font='italic 44px Georgia';ctx.fillText(products[i][0],0,329);
- ctx.font='29px Georgia';ctx.fillText('N o .  0'+(i+1)+'     /     5 0   M L',0,378);
- ctx.restore();
+ ctx.save();ctx.translate(1024,0);rearLabel(ctx,i);ctx.restore();
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,stamp);
  g.uniform3fv(u('dye'),[[.67,.045,.094],[.91,.47,.112],[.99,.825,.51]][i])
  }
@@ -188,4 +183,14 @@ function crystal(stage){
  g.uniform1f(u('lift'),lift);g.uniform2f(angle,pitch*Math.PI/180,yaw*Math.PI/180);g.uniform1f(zoom,z);
  g.clear(g.COLOR_BUFFER_BIT);g.drawArrays(g.TRIANGLES,0,3)
  },dispose(){canvas.onwebglcontextlost=null;g.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove()}}
+}
+
+// Fine lettering directly on the glass.
+function rearLabel(c,index){
+ c.save();c.fillStyle='white';c.textAlign='center';
+ c.font='50px Georgia';c.fillText('N\u00b0  0'+(index+1),512,366);
+ c.fillRect(443,417,138,5);
+ c.font='italic 85px Georgia';c.fillText(products[index][0],512,534,660);
+ c.font='38px Georgia';c.fillText('5 0   M L',512,748);
+ c.restore()
 }
