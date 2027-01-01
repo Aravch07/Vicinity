@@ -45,7 +45,7 @@ function filterShop(n){
 }
 filterShop(0);
 function menuShop(){
- show('Vicinity','<a class="row" href="#collection" onclick="filterShop(0);modal.close()">Shop all</a><button class="row" onclick="byNote()">Shop by note</button><button class="row" onclick="finder()">Scent finder</button><a class="row" href="#studio" onclick="modal.close()">3D Studio</a><a class="row" href="#story" onclick="modal.close()">Our story</a>')
+ show('Vicinity','<a class="row" href="#collection" onclick="filterShop(0);modal.close()">Shop all</a><button class="row" onclick="byNote()">Shop by note</button><button class="row" onclick="finder()">Scent finder</button><a class="row" href="#studio" onclick="modal.close()">3D Studio</a><a class="row" href="#story" onclick="modal.close()">Our story</a><a class="row" href="orders.html">My orders</a><a class="row" href="orders.html#track">Track order</a>')
 }
 function byNote(){
  show('Shop by note',products.map(([,notes],i)=>'<button class="row" onclick="product('+i+')">'+shot(i)+'<span>'+notes+'</span> &rarr;</button>').join(''))
@@ -93,11 +93,14 @@ function searchShop(){
  q.oninput=()=>{$('results').innerHTML=products.map(([name,notes],i)=>clean(name+' '+notes).includes(clean(q.value))?`<button class="row" onclick="product(${i})">${shot(i)}${name} →</button>`:'').join('')||'<p>No matching fragrances. Try a different note.</p>'};q.oninput()
 }
 function countItems(){$('count').textContent=cart.reduce((a,b)=>a+b,0)}countItems();
-function change(i,d){if(d>0)metric('add',i);cart[i]=Math.max(0,cart[i]+d);try{localStorage.vicinity=JSON.stringify(cart)}catch{}countItems();bag()}
+function change(i,d){if(d>0)metric('add',i);cart[i]=Math.min(10,Math.max(0,cart[i]+d));try{localStorage.vicinity=JSON.stringify(cart)}catch{}countItems();bag()}
+function checkoutUrl(){
+ return window.location?.hostname.endsWith('.github.io')?'https://vicinity-gamma.vercel.app/orders.html?bag='+cart.join(',')+'#checkout':'orders.html#checkout'
+}
 function bag(){
  let total=0;
  let rows=cart.map((n,i)=>{if(!n)return '';let [name,,price]=products[i];total+=price*n;return `<div class="row">${shot(i)}<div>${name}<p>${money(price*n)}</p></div><button aria-label="Decrease ${name}" onclick="change(${i},-1)">−</button>${n}<button aria-label="Increase ${name}" onclick="change(${i},1)">+</button></div>`}).join('');
- show('Shopping bag',(rows?rows+'<p>Subtotal &nbsp; '+money(total)+'</p><p>Preview store · Checkout is unavailable.</p>':'<p>Your bag is empty.</p>')+'<button class="cta" onclick="modal.close();filterShop(0);location.hash=\'collection\'">Explore collection</button>')
+ show('Shopping bag',(rows?rows+'<p>Subtotal &nbsp; '+money(total)+'</p><a class="cta" href="'+checkoutUrl()+'">Checkout</a>':'<p>Your bag is empty.</p>')+'<button class="cta" onclick="modal.close();filterShop(0);location.hash=\'collection\'">Explore collection</button>')
 }
 
 function viewer(i){

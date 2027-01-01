@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Orders | Vicinity</title>
+<link rel="stylesheet" href="style.css"><style>
+body{background:#fbf7ef;color:#3c0c14}main{width:min(880px,90%);margin:0 auto 80px}
+.banner{background:linear-gradient(90deg,#200006e6,#33000544),url(hero.png) 64% 44%/cover;color:ivory;padding:36px 5% 54px}
+.banner div,.tabs,.split{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.banner div{max-width:880px;margin:auto}.logo{font-size:25px}h1{font-size:clamp(40px,7vw,74px);margin:55px auto 0;max-width:880px}
+.tabs{justify-content:start;gap:24px;border-bottom:1px solid #d6c8b7;margin:20px 0 32px}.tabs a{padding:14px 0;border-bottom:2px solid transparent}.tabs [aria-current]{border-color:#651426}
+h2{font-size:30px}section{padding:24px;background:#fffdf8;margin:16px 0;border:1px solid #e9dfd0}
+.cta{display:inline-flex;background:#420b18;color:white;justify-content:center;letter-spacing:.1em;padding:16px 21px;margin:12px 0}
+[hidden]{display:none!important}.cta:disabled{opacity:.55;cursor:default}form{display:grid;gap:16px}label{font-size:14px}input{margin-top:8px}
+.shot{width:55px;margin-right:15px}.row{justify-content:start}.row b{margin-left:auto}#message{color:#8a2437}
+.steps{display:flex;padding:0;list-style:none;font-size:13px}.steps li{flex:1;border-top:3px solid #dfd6ca;color:#756963;padding:12px 0}.steps .done{border-color:#621225;color:#621225;font-weight:bold}
+@media(max-width:550px){section{padding:15px}.tabs{gap:14px;font-size:14px}.logo{font-size:19px}.row{font-size:13px;gap:6px}.shot{margin-right:2px}.steps{font-size:11px}}
+</style>
+<div class="banner"><div><a class="logo" href="./">VICINITY</a><a href="account.html">My account</a></div><h1 id="heading">My orders</h1></div>
+<main><div class="tabs"><a href="#orders">Orders</a><a href="#track">Track order</a><a href="./#collection">Shop perfumes</a></div>
+<p id="message" role="status"></p><div id="content"></div></main>
+<script src="orders.js"></script></html>

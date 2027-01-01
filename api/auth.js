@@ -26,10 +26,17 @@ module.exports=async(req,res)=>{
  try{
  if(!process.env.DATABASE_URL)return fail(503,'Accounts are not connected yet.');
  const token=(req.headers.cookie||'').match(/(?:^|;\s*)__Host-vicinity=([a-f0-9]{64})(?:;|$)/)?.[1];
- if(req.method==='GET'){
- const user=token?await sql('SELECT email FROM vicinity.users u JOIN vicinity.sessions s ON s.user_id=u.id WHERE token_hash=$1 AND expires>now()',hash(token)):await sql('SELECT 1 FROM vicinity.users LIMIT 0');
- const other=token&&!user?await sql('SELECT label,provider FROM vicinity.identities i JOIN vicinity.identity_sessions s ON s.identity_id=i.id WHERE token_hash=$1 AND expires>now()',hash(token)):null;
+ const orderPost=req.method==='POST'&&['checkout','confirm','ship'].includes(req.body?.action);
+ if(orderPost&&(req.headers.origin!=='https://'+req.headers.host||req.headers['content-type']?.split(';')[0]!=='application/json'))return fail(403,'Request rejected.');
+ if(req.method==='GET'||orderPost){
+ const user=token?await sql('SELECT email,u.id FROM vicinity.users u JOIN vicinity.sessions s ON s.user_id=u.id WHERE token_hash=$1 AND expires>now()',hash(token)):await sql('SELECT 1 FROM vicinity.users LIMIT 0');
+ const other=token&&!user?await sql('SELECT label,provider,i.id FROM vicinity.identities i JOIN vicinity.identity_sessions s ON s.identity_id=i.id WHERE token_hash=$1 AND expires>now()',hash(token)):null;
  const stats=require('../lib/stats');
+ if(orderPost||req.query?.orders){
+ if(orderPost&&token&&(user||other)&&await limited('orders:'+hash(token),20))return fail(429,'Please wait before retrying.');
+ try{return await require('../lib/orders').handle(sql,user,other,req,res)}
+ catch{return fail(503,'Order service unavailable. Check your orders before retrying.')}
+ }
  if(req.query?.stats==='1')return await stats.read(sql,other,res);
  if(user||other)return res.json({email:user?.email||other.label,provider:other?.provider||'password',...(stats.owner(other)?{owner:true}:{})});
  const nonce=random();

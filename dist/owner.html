@@ -16,14 +16,14 @@ table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap}th
 p,.key{font-size:13px;color:#69564f}.key{margin-top:10px}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}.metrics div,.panel{padding:15px}.line{margin-bottom:18px}h1{margin-bottom:8px}.top .logo{font-size:18px}}
 </style>
-<main><div class="top"><a class="logo" href="./">VICINITY</a><a href="account.html">My account</a></div>
+<main><div class="top"><a class="logo" href="./">VICINITY</a><a href="orders.html?scope=store">Orders</a><a href="account.html">My account</a></div>
 <div class="line"><h1>Store overview</h1><div class="line"><select id="period" aria-label="Reporting period"><option value="1">Today</option><option selected value="7">Last 7 days</option><option value="30">Last 30 days</option></select><button id="refresh">Refresh</button></div></div>
 <p id="status" role="status">Checking owner access...</p><a id="login" href="login.html" hidden>Sign in with Google</a>
 <section id="dashboard" hidden><div class="metrics" id="totals"></div>
 <div class="panel"><h2>Daily storefront views</h2><div id="chart"></div><div class="key" id="dates"></div></div>
 <div class="panel"><h2>Perfume activity</h2><table><thead><tr><th>Fragrance</th><th>Details</th><th>3D opens</th><th>Quiz matches</th><th>Saves</th><th>Bag adds</th></tr></thead><tbody id="scents"></tbody></table></div>
 <h2>Accounts now</h2><div id="accounts" class="line"></div><p>Separate sign-ins can belong to the same person. Sessions count unexpired logins.</p>
-<p>Activity counts actions on the Vercel storefront since tracking began, including repeats. Views can include bots. Bag additions include quantity increases. Checkout is disabled.</p></section></main>
+<p>Activity counts actions on the Vercel storefront since tracking began, including repeats. Views can include bots. Bag additions include quantity increases. Razorpay orders are test transactions.</p></section></main>
 <script>
 const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-IN');
 let report;

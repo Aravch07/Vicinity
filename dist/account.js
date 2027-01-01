@@ -9,7 +9,14 @@ async function request(body){
 }
 function display({email,providers,nonce,owner}){
  if(email){
+ const next=sessionStorage.orderReturn;
+ if(['#orders','#track','#checkout'].includes(next)){
+ sessionStorage.removeItem('orderReturn');location.replace('orders.html'+next);return
+ }
  document.querySelector('h1').textContent='My account';
+ for(const [href,label] of [['orders.html','My orders'],['orders.html#track','Track order']]){
+ const link=document.createElement('a');link.href=href;link.textContent=label;link.className='row';form.before(link)
+ }
  if(owner){const a=document.createElement('a');a.href='owner.html';a.textContent='View owner dashboard';a.className='cta';form.before(a)}
  msg.textContent=email;form.querySelector('fieldset').hidden=true;submit.textContent='Sign out';form.dataset.action='logout';
  document.querySelector('#switch').hidden=true

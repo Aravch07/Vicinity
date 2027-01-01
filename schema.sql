@@ -26,4 +26,9 @@ CREATE TABLE IF NOT EXISTS vicinity.identity_sessions (
 CREATE TABLE IF NOT EXISTS vicinity.daily_stats(
  day date NOT NULL, event text NOT NULL, item int NOT NULL,
  hits bigint NOT NULL DEFAULT 1, PRIMARY KEY(day,event,item));
+CREATE TABLE IF NOT EXISTS vicinity.orders(
+ number text PRIMARY KEY, user_id bigint REFERENCES vicinity.users(id), identity_id bigint REFERENCES vicinity.identities(id),
+ items jsonb NOT NULL, amount integer NOT NULL, delivery jsonb NOT NULL,
+ status text NOT NULL DEFAULT 'Pending payment', link_id text UNIQUE, payment_url text, carrier text, tracking text,
+ created timestamptz NOT NULL DEFAULT now(), CHECK(num_nonnulls(user_id,identity_id)=1));
 COMMIT;
