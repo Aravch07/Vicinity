@@ -163,16 +163,8 @@ function crystal(stage){
  prev=i;ctx.clearRect(0,0,2048,2048);ctx.fillStyle='white';ctx.textAlign='center';
  ctx.font='117px Georgia';ctx.fillText('V I C I N I T Y',512,456,800);ctx.font='italic 68px Georgia';ctx.fillText(products[i][0],512,577);
  ctx.font='27px Georgia';ctx.fillText('E A U   D E   P A R F U M',512,817);
- // Shared foil artwork for the crown and rear glass.
- function crest(x,y,r){
-  ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.strokeStyle='white';
-  for(const radius of [.91,.99]){
-   ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.lineWidth=.024;ctx.stroke()
-  }
-  ctx.scale(.01,.01);ctx.font='163px Georgia';ctx.fillText('V',0,57);
-  ctx.restore()
- }
- crest(512,1536,407);
+ // Standalone gold monogram on the cap.
+ ctx.font='663px Georgia';ctx.fillText('V',512,1768);
  ctx.save();ctx.translate(1024,0);rearLabel(ctx,i);ctx.restore();
  g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,stamp);
  g.uniform3fv(u('dye'),[[.67,.045,.094],[.91,.47,.112],[.99,.825,.51]][i])
